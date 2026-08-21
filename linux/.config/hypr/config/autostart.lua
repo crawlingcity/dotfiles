@@ -4,6 +4,7 @@
 hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("dms run")
+    hl.exec_cmd("hyprshell run")
     hl.exec_cmd("xhost +SI:localuser:root")
 
     -- Session applications. Window rules place these on their assigned workspaces.

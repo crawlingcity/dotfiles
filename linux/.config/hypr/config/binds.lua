@@ -37,7 +37,8 @@ gameBind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
 gameBind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
 gameBind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 gameBind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
-altBind("ALT + Tab", hl.dsp.window.cycle_next())
+altBind("ALT + Tab", hl.dsp.exec_cmd([[hyprshell socat '{"OpenSwitch":{"reverse":false}}']]))
+altBind("ALT + SHIFT + Tab", hl.dsp.exec_cmd([[hyprshell socat '{"OpenSwitch":{"reverse":true}}']]))
 
 -- Move active window around workspaces & monitors
 gameBind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
