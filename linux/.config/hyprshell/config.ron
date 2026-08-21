@@ -1,7 +1,7 @@
 (
     version: 4,
     windows: Some(
-        scale: 8.5,
+        scale: 6.0,
         items_per_row: 5,
         overview: None,
         switch: Some(

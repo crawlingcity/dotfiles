@@ -49,6 +49,13 @@ hl.window_rule({
 hl.layer_rule({ match = { namespace = "dms" }, no_anim = true })
 hl.window_rule({ match = { class = "^(org\\.quickshell)$" }, float = true })
 
+-- Hyprshell
+hl.layer_rule({
+    match = { namespace = "^hyprshell_(overview|switch|launcher)$" },
+    blur = true,
+    ignore_alpha = 0.01,
+})
+
 -- Apps
 -- Visible workspace 1 = internal 2, workspace 3 = internal 4,
 -- and workspace 4 = internal 5 (workspace 1 internally is gaming).
