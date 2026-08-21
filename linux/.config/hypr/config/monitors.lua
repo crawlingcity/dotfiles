@@ -9,7 +9,7 @@
 
 hl.monitor({
     output    = MONITOR1,
-    mode      = "preferred",
+    mode      = "3440x1440@144",
     position  = "0x0",
     scale     = 1,
     vrr       = 2,

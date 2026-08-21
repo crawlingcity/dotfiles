@@ -2,21 +2,22 @@ local mainMod = "SUPER"
 local noctCall = "noctalia msg "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
 
--- Disable Alt-based compositor shortcuts while the focused window is a
--- fullscreen game, allowing the game to receive those key combinations.
-local altBinds = {}
-local function altBind(keys, dispatcher, opts)
+-- Disable Alt- and Meta-based compositor shortcuts while the focused window
+-- is a fullscreen game, allowing the game to receive those key combinations.
+local gameBinds = {}
+local function gameBind(keys, dispatcher, opts)
     local bind = hl.bind(keys, dispatcher, opts)
-    table.insert(altBinds, bind)
+    table.insert(gameBinds, bind)
     return bind
 end
+local altBind = gameBind
 
-local function updateAltBinds()
+local function updateGameBinds()
     local window = hl.get_active_window()
     local fullscreenGame = window
         and window.content_type == "game"
         and window.fullscreen ~= 0
-    for _, bind in ipairs(altBinds) do bind:set_enabled(not fullscreenGame) end
+    for _, bind in ipairs(gameBinds) do bind:set_enabled(not fullscreenGame) end
 end
 
 ---------------------------
@@ -24,43 +25,42 @@ end
 ---------------------------
 
 -- Window manipulation
-hl.bind(mainMod .. " + Escape",      hl.dsp.exec_cmd("hyprctl kill"))
-hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+gameBind(mainMod .. " + Escape",      hl.dsp.exec_cmd("hyprctl kill"))
+gameBind(mainMod .. " + Q",           hl.dsp.window.close())
 altBind(mainMod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
-hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
+gameBind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
+gameBind(mainMod .. " + F",           hl.dsp.window.fullscreen())
+gameBind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
 
 -- Change focus
-hl.bind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
-altBind("ALT + Tab",           hl.dsp.window.cycle_next())
-hl.bind(mainMod .. " + Tab",   hl.dsp.exec_cmd(noctCall .. "window-switcher"))
+gameBind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
+gameBind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
+gameBind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
+gameBind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
+altBind("ALT + Tab", hl.dsp.exec_cmd(noctCall .. "window-switcher"))
 
 -- Move active window around workspaces & monitors
-hl.bind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
-hl.bind(mainMod .. " + SHIFT + 1",                    hl.dsp.window.move({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + SHIFT + 2",                    hl.dsp.window.move({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + SHIFT + 3",                    hl.dsp.window.move({ monitor = MONITOR3 }))
-hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
-hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + Left",       hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "m+1" }))
+gameBind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
+gameBind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
+gameBind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
+gameBind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+gameBind(mainMod .. " + SHIFT + 1",                    hl.dsp.window.move({ monitor = MONITOR1 }))
+gameBind(mainMod .. " + SHIFT + 2",                    hl.dsp.window.move({ monitor = MONITOR2 }))
+gameBind(mainMod .. " + SHIFT + 3",                    hl.dsp.window.move({ monitor = MONITOR3 }))
+gameBind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
+gameBind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
+gameBind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
+gameBind(mainMod .. " + CONTROL + SHIFT + Left",       hl.dsp.window.move({ workspace = "m-1" }))
+gameBind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.window.move({ workspace = "m-1" }))
+gameBind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "m+1" }))
 for i = 1, NUM_WPM do
     local key = i % 10
-    hl.bind(mainMod .. " + SHIFT + CONTROL + " .. key, hl.dsp.window.move({ workspace = "m~" .. i }))
+    gameBind(mainMod .. " + SHIFT + CONTROL + " .. key, hl.dsp.window.move({ workspace = "m~" .. i }))
 end
 
 -- Move & Resize with mouse
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
+gameBind(mainMod .. " + mouse:272", hl.dsp.window.drag())
+gameBind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
 -- Zoom
 local function zoomfunction(value)
@@ -73,29 +73,29 @@ local function zoomfunction(value)
         hl.config({ cursor = { zoom_factor = zoomvalue + value } })
     end
 end
-hl.bind(mainMod .. " + Minus", function() zoomfunction(-0.3) end, { repeating = true})
-hl.bind(mainMod .. " + Plus", function() zoomfunction(0.3) end, { repeating = true })
+gameBind(mainMod .. " + Minus", function() zoomfunction(-0.3) end, { repeating = true})
+gameBind(mainMod .. " + Plus", function() zoomfunction(0.3) end, { repeating = true })
 
 --# Zoom with keypad
-hl.bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
+gameBind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
+gameBind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
 
 ------------------
 ---- LAUNCHER ----
 ------------------
 
-hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
-hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
-hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
+gameBind(mainMod .. " + Return",     hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
+gameBind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
+gameBind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
+gameBind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("XF86Calculator",           hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
-hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
-hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
-hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
-hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+gameBind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+gameBind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
+gameBind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
+gameBind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+gameBind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 altBind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 
 ---------------------------
@@ -123,34 +123,29 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 -------------------
 
 -- Screen Capture
-hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
+gameBind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print",               hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+gameBind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
 
 -- Theming and Wallpaper
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
+gameBind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
 
 -- Clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+gameBind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
 
 -- Notifications
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center notifications"))
+gameBind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center notifications"))
 
 -------------------------------
 ---- WORKSPACES & MONITORS ----
 -------------------------------
 
--- AeroSpace-style workspace controls
+-- Meta-based workspace controls
 for i = 1, 6 do
     local workspace = i + 1 -- Workspace 1 is the gaming workspace.
-    altBind("ALT + " .. i,         hl.dsp.focus({ workspace = workspace }))
-    altBind("ALT + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
+    gameBind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = workspace }))
+    gameBind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
 end
-
--- Focus on monitors
-hl.bind(mainMod .. " + 1", hl.dsp.focus({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + 2", hl.dsp.focus({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + 3", hl.dsp.focus({ monitor = MONITOR3 }))
 
 -- Focus on workspace number
 -- Absolute
@@ -161,25 +156,25 @@ end
 -- Relative
 for i = 1, NUM_WPM do
     local key = i % 10
-    hl.bind(mainMod .. " + CONTROL + " .. key, hl.dsp.focus({ workspace = "m~" .. i }))
+    gameBind(mainMod .. " + CONTROL + " .. key, hl.dsp.focus({ workspace = "m~" .. i }))
 end
 
 -- Move to adjacent workspaces and next empty on a given monitor
-hl.bind(mainMod .. " + CONTROL + Right",       hl.dsp.focus({ workspace = "m+1" }))
-hl.bind(mainMod .. " + CONTROL + Left",        hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + Down",        hl.dsp.focus({ workspace = "emptym" }))
+gameBind(mainMod .. " + CONTROL + Right",       hl.dsp.focus({ workspace = "m+1" }))
+gameBind(mainMod .. " + CONTROL + Left",        hl.dsp.focus({ workspace = "m-1" }))
+gameBind(mainMod .. " + CONTROL + Down",        hl.dsp.focus({ workspace = "emptym" }))
 
 -- Scroll through existing workspaces & monitors
-hl.bind(mainMod .. " + mouse_down",           hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + mouse_up",             hl.dsp.focus({ workspace = "m+1" }))
-hl.bind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
+gameBind(mainMod .. " + mouse_down",           hl.dsp.focus({ workspace = "m-1" }))
+gameBind(mainMod .. " + mouse_up",             hl.dsp.focus({ workspace = "m+1" }))
+gameBind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
+gameBind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
 
 -- Special workspace (scratchpad)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
+gameBind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
+gameBind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 
-hl.on("window.active", updateAltBinds)
-hl.on("window.fullscreen", updateAltBinds)
-hl.on("window.update_rules", updateAltBinds)
-updateAltBinds()
+hl.on("window.active", updateGameBinds)
+hl.on("window.fullscreen", updateGameBinds)
+hl.on("window.update_rules", updateGameBinds)
+updateGameBinds()
