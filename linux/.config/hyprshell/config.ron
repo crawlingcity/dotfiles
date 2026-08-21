@@ -1,10 +1,11 @@
+// Edit with `hyprshell config edit`
 (
     version: 4,
-    windows: Some(
-        scale: 2.0,
-        items_per_row: 10,
+    windows: (
+        scale: 4.0,
+        items_per_row: 8,
         overview: None,
-        switch: Some(
+        switch: (
             modifier: "alt",
             key: "F24",
             filter_by: [],
