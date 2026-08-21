@@ -1,5 +1,5 @@
 local mainMod = "SUPER"
-local noctCall = "noctalia msg "
+local dmsCall = "dms ipc call "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
 
 -- Disable Alt- and Meta-based compositor shortcuts while the focused window
@@ -37,7 +37,7 @@ gameBind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
 gameBind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
 gameBind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 gameBind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
-altBind("ALT + Tab", hl.dsp.exec_cmd(noctCall .. "window-switcher"))
+altBind("ALT + Tab", hl.dsp.window.cycle_next())
 
 -- Move active window around workspaces & monitors
 gameBind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
@@ -91,32 +91,32 @@ gameBind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
 gameBind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("XF86Calculator",           hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
-gameBind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
-gameBind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
-gameBind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
-gameBind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-gameBind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
-altBind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
+gameBind(mainMod .. " + Z",          hl.dsp.exec_cmd(dmsCall .. "settings toggle"))
+gameBind(mainMod .. " + X",          hl.dsp.exec_cmd(dmsCall .. "control-center toggle"))
+gameBind(mainMod .. " + Space",      hl.dsp.exec_cmd(dmsCall .. "spotlight toggle"))
+gameBind(mainMod .. " + period",     hl.dsp.exec_cmd(dmsCall .. "spotlight toggle"))
+gameBind(mainMod .. " + L",          hl.dsp.exec_cmd(dmsCall .. "lock lock"))
+altBind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(dmsCall .. "powermenu toggle"))
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
 ---------------------------
 
 -- Audio
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(noctCall .. "volume-up"),   { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(noctCall .. "volume-down"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(noctCall .. "volume-mute"), { locked = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(dmsCall .. "audio increment 5"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(dmsCall .. "audio decrement 5"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(dmsCall .. "audio mute"),        { locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(dmsCall .. "mic mute"),          { locked = true })
 
 -- Media
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd(noctCall .. "media next"),     { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(dmsCall .. "mpris playPause"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(dmsCall .. "mpris playPause"), { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd(dmsCall .. "mpris next"),      { locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd(dmsCall .. "mpris previous"),  { locked = true })
 
 -- Brightness
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(dmsCall .. "brightness increment 5"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(dmsCall .. "brightness decrement 5"), { locked = true, repeating = true })
 
 -------------------
 ---- UTILITIES ----
@@ -124,17 +124,17 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 
 -- Screen Capture
 gameBind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
-hl.bind("Print",               hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
-gameBind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+hl.bind("Print",               hl.dsp.exec_cmd("dms screenshot region"))
+gameBind(mainMod .. " + Print", hl.dsp.exec_cmd("dms screenshot full"))
 
 -- Theming and Wallpaper
-gameBind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
+gameBind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(dmsCall .. "file browse wallpaper"))
 
 -- Clipboard
-gameBind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+gameBind(mainMod .. " + V", hl.dsp.exec_cmd(dmsCall .. "clipboard toggle"))
 
 -- Notifications
-gameBind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center notifications"))
+gameBind(mainMod .. " + A", hl.dsp.exec_cmd(dmsCall .. "notifications toggle"))
 
 -------------------------------
 ---- WORKSPACES & MONITORS ----

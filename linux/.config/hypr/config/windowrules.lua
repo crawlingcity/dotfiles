@@ -45,6 +45,10 @@ hl.window_rule({
     workspace        = gamingWorkspace,
 })
 
+-- DMS
+hl.layer_rule({ match = { namespace = "dms" }, no_anim = true })
+hl.window_rule({ match = { class = "^(org\\.quickshell)$" }, float = true })
+
 -- Apps
 -- Visible workspace 1 = internal 2, workspace 3 = internal 4,
 -- and workspace 4 = internal 5 (workspace 1 internally is gaming).
