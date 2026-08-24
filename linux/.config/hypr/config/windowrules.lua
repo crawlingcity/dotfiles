@@ -61,7 +61,7 @@ hl.layer_rule({
 -- and workspace 4 = internal 5 (workspace 1 internally is gaming).
 hl.window_rule({ match = { class = "^(zen)$" }, workspace = "5", tile = true })
 hl.window_rule({ match = { class = "^(vesktop|discord)$" }, workspace = "5", tile = true })
-hl.window_rule({ match = { class = "^(steam)$" }, workspace = "4" })
+hl.window_rule({ match = { class = "^(steam)$" }, monitor = PRIMARY_MONITOR, workspace = "name:3" })
 hl.window_rule({ match = { class = "^(com\\.mitchellh\\.ghostty|ghostty)$" }, workspace = "2" })
 
 hl.window_rule({ match = { class = "^(.*\\.exe)$", float = true }, monitor = PRIMARY_MONITOR, center = true, fullscreen_state = 0 })

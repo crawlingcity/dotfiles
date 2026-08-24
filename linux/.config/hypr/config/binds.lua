@@ -141,11 +141,11 @@ gameBind(mainMod .. " + A", hl.dsp.exec_cmd(dmsCall .. "notifications toggle"))
 ---- WORKSPACES & MONITORS ----
 -------------------------------
 
--- Meta-based workspace controls
+-- Alt-based workspace controls
 for i = 1, 6 do
     local workspace = i + 1 -- Workspace 1 is the gaming workspace.
-    gameBind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = workspace }))
-    gameBind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
+    altBind("ALT + " .. i,         hl.dsp.focus({ workspace = workspace }))
+    altBind("ALT + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
 end
 
 -- Focus on workspace number
