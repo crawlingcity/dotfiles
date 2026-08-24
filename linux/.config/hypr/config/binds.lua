@@ -141,11 +141,11 @@ gameBind(mainMod .. " + A", hl.dsp.exec_cmd(dmsCall .. "notifications toggle"))
 ---- WORKSPACES & MONITORS ----
 -------------------------------
 
--- Alt-based workspace controls
+-- Meta-based workspace controls. Keep these active during fullscreen games.
 for i = 1, 6 do
     local workspace = i + 1 -- Workspace 1 is the gaming workspace.
-    altBind("ALT + " .. i,         hl.dsp.focus({ workspace = workspace }))
-    altBind("ALT + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
+    hl.bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = workspace }))
+    hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
 end
 
 -- Focus on workspace number
