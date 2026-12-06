@@ -70,3 +70,7 @@ keybind = super+ctrl+arrow_up=text:\x01\x1b[A
 keybind = super+ctrl+arrow_down=text:\x01\x1b[B
 keybind = super+ctrl+arrow_left=text:\x01\x1b[D
 keybind = super+ctrl+arrow_right=text:\x01\x1b[C
+
+# Linux: io_uring idle waits are counted by the kernel as 100% I/O pressure (PSI),
+# which makes T3 Code report "machine overloaded". epoll avoids that. Needs a full restart.
+async-backend = epoll
