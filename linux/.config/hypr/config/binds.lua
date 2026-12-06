@@ -126,6 +126,7 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(dmsCall .. "brightness decremen
 -- Screen Capture
 gameBind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print",               hl.dsp.exec_cmd("dms screenshot region"))
+hl.bind("ALT + SHIFT + 9",      hl.dsp.exec_cmd("dms screenshot region"))
 gameBind(mainMod .. " + Print", hl.dsp.exec_cmd("dms screenshot full"))
 
 -- Theming and Wallpaper

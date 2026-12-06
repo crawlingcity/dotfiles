@@ -21,11 +21,28 @@ hl.window_rule({ match = { xdg_tag = "^(.*game.*)$" }, workspace = gamingWorkspa
 hl.window_rule({ match = { class = gamingApps }, workspace = gamingWorkspace })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, float = true })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Launching\\.{3})$" }, float = true, center = true, workspace = gamingWorkspace })
+
+-- Keep Steam notification toasts and the Battle.net launcher out of the tiling layout.
+hl.window_rule({
+    name = "steam-notification-toasts",
+    match = { class = "^(steam)$", title = "^notificationtoasts" },
+    float = true,
+    no_initial_focus = true,
+    suppress_event = "maximize",
+})
+hl.window_rule({
+    name = "battle-net-launcher",
+    match = { class = "^steam_app_.*$", title = "^Battle\\.net$" },
+    float = true,
+    fullscreen = false,
+    fullscreen_state = 0,
+    suppress_event = "maximize",
+})
 hl.window_rule({
     match = {
         class         = gamingApps,
         title         = "^(.+)$",
-        initial_title = "negative:^(.*\\\\home\\\\.*)$",
+        initial_title = "negative:^(Battle\\.net|.*\\\\home\\\\.*)$",
     },
     content          = "game",
     decorate         = false,
@@ -59,7 +76,7 @@ hl.layer_rule({
 -- Apps
 -- Visible workspace 1 = internal 2, workspace 3 = internal 4,
 -- and workspace 4 = internal 5 (workspace 1 internally is gaming).
-hl.window_rule({ match = { class = "^(zen)$" }, workspace = "5", tile = true })
+hl.window_rule({ match = { class = "^(brave-browser)$" }, monitor = MONITOR2, workspace = "5", tile = true })
 hl.window_rule({ match = { class = "^(vesktop|discord)$" }, workspace = "5", tile = true })
 hl.window_rule({ match = { class = "^(steam)$" }, monitor = PRIMARY_MONITOR, workspace = "name:3" })
 hl.window_rule({ match = { class = "^(com\\.mitchellh\\.ghostty|ghostty)$" }, workspace = "2" })
@@ -87,7 +104,7 @@ hl.window_rule({
 -- Opacity Overrides
 local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
 
-hl.window_rule({ match = { class = "^(firefox|zen)$" }, opacity = "1.0 override" })
+hl.window_rule({ match = { class = "^(firefox|brave-browser)$" }, opacity = "1.0 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.
 hl.window_rule({ match = { class = "^(mpv|org.kde.haruna|.*plex.*|org\\.kde\\.gwenview|.*vlc.*)$" }, opacity = "1.0 override" })
 
