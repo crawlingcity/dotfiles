@@ -110,8 +110,8 @@ hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(dmsCall .. "audio mute"),       
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(dmsCall .. "mic mute"),          { locked = true })
 
 -- Media
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(dmsCall .. "mpris playPause"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd(dmsCall .. "mpris playPause"), { locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/media-playpause"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/media-playpause"), { locked = true })
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd(dmsCall .. "mpris next"),      { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd(dmsCall .. "mpris previous"),  { locked = true })
 
