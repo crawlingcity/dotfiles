@@ -11,6 +11,10 @@ hl.config({
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",
         vrr = 3,
     },
+    render = {
+        -- 2 = direct scanout only for fullscreen windows tagged as games.
+        direct_scanout = 2,
+    },
     xwayland = {
         force_zero_scaling = true
     },
