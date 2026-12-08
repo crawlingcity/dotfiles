@@ -148,6 +148,7 @@ for i = 1, 6 do
     hl.bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = workspace }))
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = workspace }))
 end
+hl.bind(mainMod .. " + M",             hl.dsp.focus({ workspace = 1 }))
 
 -- Focus on workspace number
 -- Absolute
