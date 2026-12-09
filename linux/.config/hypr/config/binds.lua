@@ -135,6 +135,9 @@ gameBind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(dmsCall .. "file browse wall
 -- Clipboard
 gameBind(mainMod .. " + V", hl.dsp.exec_cmd(dmsCall .. "clipboard toggle"))
 
+-- 1Password Quick Access
+gameBind(mainMod .. " + SHIFT + backslash", hl.dsp.exec_cmd("1password --quick-access"))
+
 -- Notifications
 gameBind(mainMod .. " + A", hl.dsp.exec_cmd(dmsCall .. "notifications toggle"))
 
