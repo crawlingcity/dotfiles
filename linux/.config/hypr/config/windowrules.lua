@@ -74,12 +74,31 @@ hl.layer_rule({
 })
 
 -- Apps
--- Visible workspace 1 = internal 2, workspace 3 = internal 4,
--- and workspace 4 = internal 5 (workspace 1 internally is gaming).
-hl.window_rule({ match = { class = "^(brave-browser)$" }, monitor = MONITOR2, workspace = "5", tile = true })
-hl.window_rule({ match = { class = "^(vesktop|discord)$" }, workspace = "5", tile = true })
-hl.window_rule({ match = { class = "^(steam)$" }, monitor = PRIMARY_MONITOR, workspace = "name:3" })
+-- Visible desktops 2, 4 and 5 are internal workspaces 3, 5 and 6.
+hl.window_rule({ match = { class = "^brave-browser$" }, monitor = MONITOR2, workspace = "6 silent", tile = true })
+hl.window_rule({ match = { class = "^(vesktop|discord)$" }, monitor = MONITOR2, workspace = "6 silent", tile = true })
+hl.window_rule({ match = { class = "^steam$", initial_title = "^Steam$" }, monitor = PRIMARY_MONITOR, workspace = "3 silent" })
 hl.window_rule({ match = { class = "^(com\\.mitchellh\\.ghostty|ghostty)$" }, workspace = "2" })
+
+-- The two main windows keep their saved bounds in logical pixels relative to DP-2.
+hl.window_rule({
+    match = { initial_class = "^org\\.ladybird\\.Ladybird$", initial_title = "^Ladybird( Alpha)?$" },
+    monitor = MONITOR2,
+    workspace = "5",
+    float = true,
+    persistent_size = false,
+    move = "10 54",
+    size = "1420 1342",
+})
+hl.window_rule({
+    match = { initial_class = "^com\\.t3tools\\.T3Code$" },
+    monitor = MONITOR2,
+    workspace = "5",
+    float = true,
+    persistent_size = false,
+    move = "10 1406",
+    size = "1420 1144",
+})
 
 hl.window_rule({ match = { class = "^(.*\\.exe)$", float = true }, monitor = PRIMARY_MONITOR, center = true, fullscreen_state = 0 })
 hl.window_rule({ match = { class = "^(.*[Ll]auncher.*)$" }, float = true, monitor = PRIMARY_MONITOR })

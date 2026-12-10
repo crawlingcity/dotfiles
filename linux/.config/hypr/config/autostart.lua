@@ -18,5 +18,9 @@ hl.on("hyprland.start", function ()
         hl.dispatch(hl.dsp.focus({ window = "class:brave-browser" }))
         hl.dispatch(hl.dsp.layout("preselect d"))
         hl.exec_cmd("uwsm app -- discord")
+
+        -- Open the portrait display's main workspace after the Brave/Discord split.
+        hl.exec_cmd("uwsm app -- org.ladybird.Ladybird.desktop")
+        hl.exec_cmd("uwsm app -- t3code.desktop")
     end, { timeout = 5000, type = "oneshot" })
 end)
