@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+app_dir="$HOME/.local/opt/ladybird"
+app="$app_dir/Ladybird.AppImage"
+
+if [[ ! -f "$app" || -L "$app" ]]; then
+    printf 'Expected a Ladybird AppImage at %s\n' "$app" >&2
+    exit 1
+fi
+
+# Serialize updates without creating a lock file alongside the AppImage.
+exec {lock_fd}<"$app_dir"
+flock -x "$lock_fd"
+
+curl_options=(--fail --silent --show-error --location --proto '=https'
+    --proto-redir '=https' --connect-timeout 15 --retry 2)
+if ! release=$(curl "${curl_options[@]}" https://download.ladybird.org/releases.json |
+    jq -er --arg arch "$(uname -m)" '
+        .releases[0] | .version as $version
+        | first(.downloads[] | select(.platform == "Linux" and .architecture == $arch
+            and (.name | endswith(".AppImage"))))
+        | select((.url | startswith("https://download.ladybird.org/"))
+            and (.sha256 | test("^[a-f0-9]{64}$")))
+        | [$version, .url, .sha256] | @tsv
+    '); then
+    printf 'Could not find a valid Ladybird AppImage in the release manifest.\n' >&2
+    exit 1
+fi
+IFS=$'\t' read -r version url expected_sha <<< "$release"
+
+installed_sha=$(sha256sum < "$app")
+if [[ ${installed_sha%% *} == "$expected_sha" ]]; then
+    printf 'Ladybird %s is already up to date.\n' "$version"
+    exit 0
+fi
+
+printf 'Downloading Ladybird %s…\n' "$version"
+tmp=$(mktemp "$app.XXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+curl "${curl_options[@]}" --output "$tmp" "$url"
+
+download_sha=$(sha256sum < "$tmp")
+if [[ ${download_sha%% *} != "$expected_sha" ]]; then
+    printf 'Ladybird download failed SHA-256 verification.\n' >&2
+    exit 1
+fi
+
+chmod 0755 "$tmp"
+mv -fT -- "$tmp" "$app"
+printf 'Updated Ladybird to %s. Restart Ladybird to use it.\n' "$version"
