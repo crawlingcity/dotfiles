@@ -1,0 +1,12 @@
+[Unit]
+Description=Deadlock hero build watcher for Buildlocker and Ladybird
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart="/home/crawling/.local/bin/deadlock-builds"
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target
