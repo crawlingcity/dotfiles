@@ -8,6 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const DEADLOCK_APP_ID: &str = "1422450";
+pub const DEFAULT_DEVTOOLS_PORT: u16 = 6000;
 pub const STATLOCKER_TEMPLATE: &str =
     "https://statlocker.gg/heroes/hero-library/{statlocker_slug}";
 pub const BUILDLOCKER_TEMPLATE: &str = "https://buildlocker.gg/builds/hero/{slug}";
@@ -61,6 +62,8 @@ pub struct FileConfig {
     pub cooldown_secs: Option<u64>,
     pub copy_build_id: Option<bool>,
     pub open_build_page: Option<bool>,
+    pub reuse_tab: Option<bool>,
+    pub devtools_port: Option<u16>,
     pub build_language: Option<String>,
     pub statlocker_api_key: Option<String>,
     pub hero_overrides: HashMap<String, String>,
@@ -78,6 +81,8 @@ pub struct EffectiveConfig {
     pub cooldown_secs: u64,
     pub copy_build_id: bool,
     pub open_build_page: bool,
+    pub reuse_tab: bool,
+    pub devtools_port: u16,
     pub build_language: String,
     pub statlocker_api_key: Option<String>,
     pub hero_overrides: HashMap<String, String>,
@@ -123,6 +128,11 @@ copy_build_id = true
 
 # If true, open https://buildlocker.gg/builds/build/<id> instead of the hero overview page
 open_build_page = false
+
+# Reuse the existing Buildlocker tab in Ladybird instead of opening a new tab every match
+# (requires Ladybird running with `--devtools=6000`)
+reuse_tab = true
+devtools_port = 6000
 
 # Language filter for public deadlock-api.com build lookup (e.g. "English")
 build_language = "English"

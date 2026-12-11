@@ -2,7 +2,7 @@ use crate::builds::resolve_build_for_hero;
 use crate::clipboard::copy_to_clipboard;
 use crate::config::EffectiveConfig;
 use crate::heroes::{HeroInfo, build_url};
-use crate::launcher::open_url;
+use crate::launcher::{LaunchOptions, open_url};
 use crate::parser::{HeroTrigger, LogParser};
 use anyhow::Result;
 use std::fs::{self, File};
@@ -25,6 +25,11 @@ pub struct WatchOptions {
 /// Open the hero's build page in Ladybird and copy the resolved build ID to the clipboard.
 pub fn dispatch_hero(hero: &HeroInfo, cfg: &EffectiveConfig, dry_run: bool) {
     let hero_page_url = build_url(hero, &cfg.url_template, &cfg.hero_overrides);
+    let launch_opts = LaunchOptions {
+        reuse_tab: cfg.reuse_tab,
+        devtools_port: cfg.devtools_port,
+        dry_run,
+    };
 
     if cfg.open_build_page {
         let resolved = match resolve_build_for_hero(hero, cfg) {
@@ -40,7 +45,7 @@ pub fn dispatch_hero(hero: &HeroInfo, cfg: &EffectiveConfig, dry_run: bool) {
             .map(|b| b.build_page_url.as_str())
             .unwrap_or(&hero_page_url);
 
-        if let Err(err) = open_url(&cfg.browser, &cfg.browser_args, target_url, dry_run) {
+        if let Err(err) = open_url(&cfg.browser, &cfg.browser_args, target_url, launch_opts) {
             eprintln!("[error] {err:#}");
         }
 
@@ -52,8 +57,8 @@ pub fn dispatch_hero(hero: &HeroInfo, cfg: &EffectiveConfig, dry_run: bool) {
         return;
     }
 
-    // Launch browser immediately so it opens with zero network latency, then copy the build ID.
-    if let Err(err) = open_url(&cfg.browser, &cfg.browser_args, &hero_page_url, dry_run) {
+    // Launch/reuse browser tab immediately so it updates with zero network latency, then copy the build ID.
+    if let Err(err) = open_url(&cfg.browser, &cfg.browser_args, &hero_page_url, launch_opts) {
         eprintln!("[error] {err:#}");
     }
 
@@ -117,6 +122,14 @@ pub fn run_watcher(
     println!(
         "  copy_id : {} (source: buildlocker page via Ladybird headless)",
         cfg.copy_build_id
+    );
+    println!(
+        "  tab     : {}",
+        if cfg.reuse_tab {
+            format!("reuse existing tab (devtools port {})", cfg.devtools_port)
+        } else {
+            "open new tab".to_string()
+        }
     );
     if cfg.open_build_page {
         println!("  target  : direct build page (/builds/build/<id>)");
@@ -333,6 +346,8 @@ mod tests {
             cooldown_secs: 2,
             copy_build_id: true,
             open_build_page: false,
+            reuse_tab: true,
+            devtools_port: crate::config::DEFAULT_DEVTOOLS_PORT,
             build_language: "English".to_string(),
             statlocker_api_key: None,
             hero_overrides: Default::default(),

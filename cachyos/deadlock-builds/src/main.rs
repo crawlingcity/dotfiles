@@ -4,13 +4,14 @@ mod config;
 mod heroes;
 mod launcher;
 mod parser;
+mod rdp;
 mod watcher;
 
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
 use config::{
-    EffectiveConfig, SitePreset, TriggerSetting, default_config_path, default_config_toml,
-    detect_browser_path, detect_console_log_path, load_file_config,
+    DEFAULT_DEVTOOLS_PORT, EffectiveConfig, SitePreset, TriggerSetting, default_config_path,
+    default_config_toml, detect_browser_path, detect_console_log_path, load_file_config,
 };
 use heroes::{all_heroes, build_url, resolve_hero};
 use std::fs;
@@ -57,6 +58,14 @@ struct Cli {
     /// Open https://buildlocker.gg/builds/build/<id> directly instead of the hero overview page
     #[arg(long, global = true)]
     open_build_page: bool,
+
+    /// Always open a new browser tab instead of reusing an existing Buildlocker tab
+    #[arg(long, global = true)]
+    new_tab: bool,
+
+    /// Localhost port for Ladybird's --devtools server (used for reusing the same tab)
+    #[arg(long, global = true)]
+    devtools_port: Option<u16>,
 
     /// Skip fetching/copying the build ID to clipboard
     #[arg(long, global = true)]
@@ -152,6 +161,15 @@ fn resolve_effective_config(cli: &Cli) -> Result<EffectiveConfig> {
     };
 
     let open_build_page = cli.open_build_page || file_cfg.open_build_page.unwrap_or(false);
+    let reuse_tab = if cli.new_tab {
+        false
+    } else {
+        file_cfg.reuse_tab.unwrap_or(true)
+    };
+    let devtools_port = cli
+        .devtools_port
+        .or(file_cfg.devtools_port)
+        .unwrap_or(DEFAULT_DEVTOOLS_PORT);
     let build_language = file_cfg
         .build_language
         .unwrap_or_else(|| "English".to_string());
@@ -171,6 +189,8 @@ fn resolve_effective_config(cli: &Cli) -> Result<EffectiveConfig> {
         cooldown_secs: file_cfg.cooldown_secs.unwrap_or(2),
         copy_build_id,
         open_build_page,
+        reuse_tab,
+        devtools_port,
         build_language,
         statlocker_api_key,
         hero_overrides: file_cfg.hero_overrides,

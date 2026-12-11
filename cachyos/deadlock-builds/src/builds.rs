@@ -1,9 +1,9 @@
 use crate::config::EffectiveConfig;
 use crate::heroes::{HeroInfo, build_url};
+use crate::rdp::RdpClient;
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
-use std::io::{BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpListener;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::thread;
@@ -109,7 +109,7 @@ pub fn resolve_build_for_hero(hero: &HeroInfo, cfg: &EffectiveConfig) -> Result<
     fetch_deadlock_api_top_build(&agent, hero.id, &cfg.build_language)
 }
 
-fn is_ladybird_browser(browser: &Path) -> bool {
+pub fn is_ladybird_browser(browser: &Path) -> bool {
     browser
         .file_name()
         .and_then(|n| n.to_str())
@@ -122,81 +122,6 @@ impl Drop for ChildGuard {
     fn drop(&mut self) {
         let _ = self.0.kill();
         let _ = self.0.wait();
-    }
-}
-
-struct RdpClient {
-    reader: BufReader<TcpStream>,
-    writer: TcpStream,
-}
-
-impl RdpClient {
-    fn connect(port: u16, timeout: Duration) -> Result<Self> {
-        let deadline = Instant::now() + timeout;
-        let stream = loop {
-            match TcpStream::connect(("127.0.0.1", port)) {
-                Ok(s) => break s,
-                Err(err) => {
-                    if Instant::now() >= deadline {
-                        return Err(err).context("timed out connecting to Ladybird devtools");
-                    }
-                    thread::sleep(Duration::from_millis(100));
-                }
-            }
-        };
-        stream.set_read_timeout(Some(Duration::from_secs(3)))?;
-        stream.set_write_timeout(Some(Duration::from_secs(3)))?;
-        let writer = stream.try_clone()?;
-        let mut client = Self {
-            reader: BufReader::new(stream),
-            writer,
-        };
-        // Consume initial Firefox RDP root greeting packet.
-        let _hello = client.recv_packet()?;
-        Ok(client)
-    }
-
-    fn send_packet(&mut self, value: &Value) -> Result<()> {
-        let body = serde_json::to_vec(value)?;
-        let header = format!("{}:", body.len());
-        self.writer.write_all(header.as_bytes())?;
-        self.writer.write_all(&body)?;
-        self.writer.flush()?;
-        Ok(())
-    }
-
-    fn recv_packet(&mut self) -> Result<Value> {
-        let mut len_bytes = Vec::with_capacity(16);
-        let mut byte = [0u8; 1];
-        loop {
-            self.reader.read_exact(&mut byte)?;
-            if byte[0] == b':' {
-                break;
-            }
-            if !byte[0].is_ascii_digit() || len_bytes.len() >= 12 {
-                bail!("malformed Firefox RDP packet length prefix");
-            }
-            len_bytes.push(byte[0]);
-        }
-        let len_str = std::str::from_utf8(&len_bytes)?;
-        let len: usize = len_str.parse()?;
-        let mut payload = vec![0u8; len];
-        self.reader.read_exact(&mut payload)?;
-        let val: Value = serde_json::from_slice(&payload)?;
-        Ok(val)
-    }
-
-    fn recv_until<F>(&mut self, deadline: Instant, mut predicate: F) -> Result<Value>
-    where
-        F: FnMut(&Value) -> bool,
-    {
-        while Instant::now() < deadline {
-            let pkt = self.recv_packet()?;
-            if predicate(&pkt) {
-                return Ok(pkt);
-            }
-        }
-        bail!("timed out waiting for expected Ladybird devtools packet")
     }
 }
 
@@ -220,7 +145,11 @@ fn fetch_id_via_ladybird_devtools(ladybird: &Path, page_url: &str) -> Result<Str
         .with_context(|| format!("failed to spawn headless Ladybird `{}`", ladybird.display()))?;
     let _guard = ChildGuard(child);
 
-    let mut rdp = RdpClient::connect(port, DEVTOOLS_CONNECT_TIMEOUT)?;
+    let mut rdp = RdpClient::connect_retry(
+        port,
+        DEVTOOLS_CONNECT_TIMEOUT,
+        Duration::from_secs(3),
+    )?;
     let deadline = Instant::now() + DEVTOOLS_DOM_TIMEOUT;
     // Wait briefly for the React hero page to hydrate before attaching the console actor;
     // attaching mid-navigation can leave us bound to a pre-hydration frame actor.

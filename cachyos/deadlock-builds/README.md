@@ -44,6 +44,18 @@ deadlock-builds heroes
 deadlock-builds init-config
 ```
 
+## Tab Reuse
+
+By default, `deadlock-builds` reuses your existing Buildlocker tab in Ladybird instead of opening a new tab every match by navigating it over Ladybird's localhost-only `--devtools=6000` server (`127.0.0.1:6000`).
+
+Make sure Ladybird is launched with `--devtools=6000` (e.g. in `~/.local/share/applications/org.ladybird.Ladybird.desktop`):
+
+```ini
+Exec="/home/crawling/.local/opt/ladybird/Ladybird.AppImage" --devtools=6000 %U
+```
+
+Pass `--new-tab` (or set `reuse_tab = false` in `config.toml`) to disable tab reuse.
+
 ## Auto-start (systemd user service)
 
 ```bash
