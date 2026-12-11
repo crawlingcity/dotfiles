@@ -42,3 +42,30 @@ Install the EurKEY keyboard layout:
 
 See [eurkey/README.md](eurkey/README.md) for the required macOS logout and
 input-source selection steps.
+
+## Deadlock Builds Watcher (`cachyos` branch)
+
+`cachyos/deadlock-builds` (on the `cachyos` branch) is a Rust companion watcher for Valve's **Deadlock**. It tails Deadlock's native `-condebug` `console.log`, opens the picked hero's **Buildlocker** page (`https://buildlocker.gg/builds/hero/<slug>`) in **Ladybird**, and copies the exact `"Open build page"` build ID to the Wayland clipboard (`wl-copy`) so you can paste it manually inside Deadlock.
+
+1. In Steam → **Deadlock → Properties → General → Launch Options**, include:
+   ```text
+   -condebug -conclearlog
+   ```
+2. Build and install from the `cachyos` branch:
+   ```zsh
+   git checkout cachyos
+   cd cachyos/deadlock-builds
+   cargo build --release
+   install -m 755 target/release/deadlock-builds ~/.local/bin/deadlock-builds
+   ```
+3. Enable the `systemd --user` service so it runs automatically whenever you log in and launch Deadlock:
+   ```zsh
+   cp contrib/deadlock-builds.service ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now deadlock-builds.service
+   ```
+4. Test opening a hero page and copying its build ID:
+   ```zsh
+   deadlock-builds open paige
+   journalctl --user -u deadlock-builds.service -f
+   ```
