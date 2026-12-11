@@ -12,15 +12,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("uwsm app -- steam")
     hl.exec_cmd("uwsm app -- ghostty")
 
-    -- The portrait monitor's Dwindle layout splits top-to-bottom. Start Discord
-    -- after Brave and preselect the lower half so their placement is deterministic.
-    hl.timer(function ()
-        hl.dispatch(hl.dsp.focus({ window = "class:brave-browser" }))
-        hl.dispatch(hl.dsp.layout("preselect d"))
-        hl.exec_cmd("uwsm app -- discord")
-
-        -- Open the portrait display's main workspace after the Brave/Discord split.
-        hl.exec_cmd("uwsm app -- org.ladybird.Ladybird.desktop")
-        hl.exec_cmd("uwsm app -- t3code.desktop")
-    end, { timeout = 5000, type = "oneshot" })
+    -- Discord, Ladybird and T3 Code are launched and arranged by a separate
+    -- process. Do not use hl.timer here: config reloads cancel pending timers.
+    hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/session-apps.sh")
 end)
